@@ -1,4 +1,4 @@
-use bfnw_core::{AmountError, LedgerError, SignatureError};
+use bfnw_core::{AmountError, ChainError, DecodeError, LedgerError, SignatureError};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error, uniffi::Error)]
 pub enum CoreError {
@@ -18,6 +18,12 @@ pub enum CoreError {
     SelfTransfer,
     #[error("zero amount")]
     ZeroAmount,
+    #[error("invalid block")]
+    InvalidBlock,
+    #[error("unexpected block height")]
+    UnexpectedHeight,
+    #[error("the block does not follow the local tip")]
+    WrongPrevious,
     #[error("batch too large")]
     BatchTooLarge,
     #[error("core unavailable")]
@@ -54,6 +60,28 @@ impl From<LedgerError> for CoreError {
             }
             LedgerError::SelfTransfer => Self::SelfTransfer,
             LedgerError::ZeroAmount => Self::ZeroAmount,
+        }
+    }
+}
+
+impl From<DecodeError> for CoreError {
+    fn from(error: DecodeError) -> Self {
+        match error {
+            DecodeError::Signature(error) => error.into(),
+            _ => Self::InvalidBlock,
+        }
+    }
+}
+
+impl From<ChainError> for CoreError {
+    fn from(error: ChainError) -> Self {
+        match error {
+            ChainError::UnexpectedHeight { .. } | ChainError::HeightExhausted => {
+                Self::UnexpectedHeight
+            }
+            ChainError::WrongPrevious => Self::WrongPrevious,
+            ChainError::Ledger(error) => error.into(),
+            ChainError::Decode(error) => error.into(),
         }
     }
 }

@@ -1,4 +1,6 @@
-use crate::{AccountId, Amount, Signature, SignatureError, VerifyingKey};
+use crate::codec::{DecodeError, Reader, sha3};
+use crate::signature::{ML_DSA_65_KEY_LEN, ML_DSA_65_SIGNATURE_LEN};
+use crate::{AccountId, Amount, Signature, SignatureError, SignatureScheme, VerifyingKey};
 
 const TRANSACTION_DOMAIN: &[u8] = b"bfnw/transaction/v0";
 
@@ -36,6 +38,20 @@ impl Transaction {
             signature,
         }
     }
+
+    fn decode(reader: &mut Reader<'_>) -> Result<Self, DecodeError> {
+        reader.expect(TRANSACTION_DOMAIN)?;
+        let scheme = reader.u8()?;
+        if SignatureScheme::from_id(scheme).is_none() {
+            return Err(DecodeError::UnknownScheme(scheme));
+        }
+        Ok(Self {
+            sender: VerifyingKey::ml_dsa_65(reader.take(ML_DSA_65_KEY_LEN)?)?,
+            recipient: AccountId::from_bytes(reader.array()?),
+            amount: Amount::new(reader.u64()?),
+            nonce: reader.u64()?,
+        })
+    }
 }
 
 impl SignedTransaction {
@@ -47,6 +63,31 @@ impl SignedTransaction {
     pub fn verify(&self) -> Result<(), SignatureError> {
         let message = self.transaction.signing_bytes();
         self.transaction.sender.verify(&message, &self.signature)
+    }
+
+    #[must_use]
+    pub fn to_bytes(&self) -> Vec<u8> {
+        let mut bytes = self.transaction.signing_bytes();
+        bytes.extend_from_slice(self.signature.as_bytes());
+        bytes
+    }
+
+    #[must_use]
+    pub fn hash(&self) -> [u8; 32] {
+        sha3(&self.to_bytes())
+    }
+
+    pub fn from_bytes(bytes: &[u8]) -> Result<Self, DecodeError> {
+        let mut reader = Reader::new(bytes);
+        let signed = Self::decode(&mut reader)?;
+        reader.finish()?;
+        Ok(signed)
+    }
+
+    pub(crate) fn decode(reader: &mut Reader<'_>) -> Result<Self, DecodeError> {
+        let transaction = Transaction::decode(reader)?;
+        let signature = Signature::ml_dsa_65(reader.take(ML_DSA_65_SIGNATURE_LEN)?)?;
+        Ok(transaction.into_signed(signature))
     }
 }
 

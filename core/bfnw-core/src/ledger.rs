@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use thiserror::Error;
 
-use crate::{AccountId, Amount, AmountError, SignatureError, SignedTransaction};
+use crate::{AccountId, Amount, AmountError, Block, SignatureError, SignedTransaction};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct AccountState {
@@ -35,11 +35,37 @@ impl Ledger {
     pub fn with_genesis(allocations: &[(AccountId, Amount)]) -> Result<Self, LedgerError> {
         let mut ledger = Self::default();
         for (account, amount) in allocations {
-            let mut state = ledger.account(account);
-            state.balance = state.balance.checked_add(*amount)?;
-            ledger.accounts.insert(*account, state);
+            ledger.mint(account, *amount)?;
         }
         Ok(ledger)
+    }
+
+    pub fn apply_block(&mut self, block: &Block) -> Result<(), LedgerError> {
+        for mint in &block.mints {
+            self.mint(&mint.account, mint.amount)?;
+        }
+        for transaction in &block.transactions {
+            self.apply(transaction)?;
+        }
+        Ok(())
+    }
+
+    pub fn mint(&mut self, account: &AccountId, amount: Amount) -> Result<(), LedgerError> {
+        let mut state = self.account(account);
+        state.balance = state.balance.checked_add(amount)?;
+        self.accounts.insert(*account, state);
+        Ok(())
+    }
+
+    #[must_use]
+    pub fn state_bytes(&self) -> Vec<u8> {
+        let mut bytes = Vec::new();
+        for (account, state) in &self.accounts {
+            bytes.extend_from_slice(account.as_bytes());
+            bytes.extend_from_slice(&state.balance.to_be_bytes());
+            bytes.extend_from_slice(&state.next_nonce.to_be_bytes());
+        }
+        bytes
     }
 
     #[must_use]

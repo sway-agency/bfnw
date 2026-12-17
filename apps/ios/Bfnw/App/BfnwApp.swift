@@ -2,10 +2,10 @@ import SwiftUI
 
 @main
 struct BfnwApp: App {
-    @State private var model = AppModel()
+    @State private var model = NodeModel.shared
 
     init() {
-        BackgroundVerifier.register()
+        BackgroundNode.register()
     }
 
     var body: some Scene {

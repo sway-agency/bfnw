@@ -17,3 +17,17 @@ struct BenchmarkRun: Codable, Identifiable, Sendable {
 
     var id: Date { date }
 }
+
+extension BenchmarkRun {
+    var telemetry: [String: JSONValue] {
+        [
+            "trigger": .string(trigger.rawValue),
+            "signatures": .number(signatures),
+            "valid": .number(validSignatures),
+            "milliseconds": .number(milliseconds),
+            "battery_start": batteryStart.map(JSONValue.number) ?? .null,
+            "battery_end": batteryEnd.map(JSONValue.number) ?? .null,
+            "charging": .bool(isCharging),
+        ]
+    }
+}

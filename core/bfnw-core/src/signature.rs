@@ -1,8 +1,8 @@
 use libcrux_ml_dsa::ml_dsa_65::{self, MLDSA65Signature, MLDSA65VerificationKey};
 use thiserror::Error;
 
-const ML_DSA_65_KEY_LEN: usize = 1952;
-const ML_DSA_65_SIGNATURE_LEN: usize = 3309;
+pub(crate) const ML_DSA_65_KEY_LEN: usize = 1952;
+pub(crate) const ML_DSA_65_SIGNATURE_LEN: usize = 3309;
 const NO_CONTEXT: &[u8] = &[];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -15,6 +15,14 @@ impl SignatureScheme {
     pub const fn id(self) -> u8 {
         match self {
             Self::MlDsa65 => 1,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_id(id: u8) -> Option<Self> {
+        match id {
+            1 => Some(Self::MlDsa65),
+            _ => None,
         }
     }
 }

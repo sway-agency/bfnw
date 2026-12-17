@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct JournalSection: View {
-    @Environment(AppModel.self) private var model
+    @Environment(NodeModel.self) private var model
 
     var body: some View {
         Section("journal.header") {

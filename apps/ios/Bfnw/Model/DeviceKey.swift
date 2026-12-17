@@ -1,10 +1,35 @@
 import CryptoKit
 import Foundation
-import LocalAuthentication
 import Security
 
 enum DeviceKeyError: Error {
     case accessControl
+}
+
+enum KeyRole: String, Sendable {
+    case wallet
+    case validator
+
+    var keychainAccount: String {
+        switch self {
+        case .wallet: "device-signing-key"
+        case .validator: "validator-signing-key"
+        }
+    }
+
+    var flags: SecAccessControlCreateFlags {
+        switch self {
+        case .wallet: [.privateKeyUsage, .userPresence]
+        case .validator: [.privateKeyUsage]
+        }
+    }
+
+    var protection: CFString {
+        switch self {
+        case .wallet: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        case .validator: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        }
+    }
 }
 
 struct DeviceKey: Sendable {
@@ -13,8 +38,9 @@ struct DeviceKey: Sendable {
         case software(MLDSA65.PrivateKey)
     }
 
-    private static let keychainAccount = "device-signing-key"
     private let backing: Backing
+
+    static var hasSecureEnclave: Bool { SecureEnclave.isAvailable }
 
     var isHardwareBacked: Bool {
         if case .enclave = backing { return true }
@@ -35,24 +61,21 @@ struct DeviceKey: Sendable {
         }
     }
 
-    static func loadOrCreate() throws -> DeviceKey {
+    static func loadOrCreate(_ role: KeyRole) throws -> DeviceKey {
         guard SecureEnclave.isAvailable else {
             return DeviceKey(backing: .software(try MLDSA65.PrivateKey()))
         }
-        if let stored = try KeychainStore.read(account: keychainAccount) {
+        if let stored = try KeychainStore.read(account: role.keychainAccount) {
             let key = try SecureEnclave.MLDSA65.PrivateKey(dataRepresentation: stored)
             return DeviceKey(backing: .enclave(key))
         }
-        let key = try SecureEnclave.MLDSA65.PrivateKey(accessControl: try userPresenceControl())
-        try KeychainStore.save(key.dataRepresentation, account: keychainAccount)
+        let key = try SecureEnclave.MLDSA65.PrivateKey(accessControl: try accessControl(for: role))
+        try KeychainStore.save(key.dataRepresentation, account: role.keychainAccount)
         return DeviceKey(backing: .enclave(key))
     }
 
-    private static func userPresenceControl() throws -> SecAccessControl {
-        let flags: SecAccessControlCreateFlags = [.privateKeyUsage, .userPresence]
-        guard let control = SecAccessControlCreateWithFlags(
-            nil, kSecAttrAccessibleWhenUnlockedThisDeviceOnly, flags, nil
-        ) else {
+    private static func accessControl(for role: KeyRole) throws -> SecAccessControl {
+        guard let control = SecAccessControlCreateWithFlags(nil, role.protection, role.flags, nil) else {
             throw DeviceKeyError.accessControl
         }
         return control

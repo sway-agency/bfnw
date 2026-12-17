@@ -1,11 +1,11 @@
 [workspace]
-members = ["bfnw-core", "bfnw-ffi"]
+members = ["bfnw-core", "bfnw-ffi", "bfnw-server"]
 resolver = "3"
 
 [workspace.package]
 version = "0.0.1-alpha"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.88"
 publish = false
 
 [workspace.dependencies]

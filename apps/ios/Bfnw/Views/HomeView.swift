@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct HomeView: View {
-    @Environment(AppModel.self) private var model
+    @Environment(NodeModel.self) private var model
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -13,16 +13,34 @@ struct HomeView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                DeviceSection()
-                TransferSection()
+                NodeSection()
+                WalletSection()
+                SettingsSection()
                 BenchmarkSection()
                 JournalSection()
             }
             .navigationTitle("app.title")
         }
-        .task { model.start() }
+        .task {
+            await model.start()
+            model.resume()
+        }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { model.journal.reload() }
+            handle(phase)
+        }
+    }
+
+    private func handle(_ phase: ScenePhase) {
+        Telemetry.record("scene_phase", ["phase": .string(String(describing: phase))])
+        switch phase {
+        case .active:
+            model.journal.reload()
+            model.resume()
+        case .background:
+            model.pause()
+            BackgroundNode.onEnterBackground(model)
+        default:
+            break
         }
     }
 }

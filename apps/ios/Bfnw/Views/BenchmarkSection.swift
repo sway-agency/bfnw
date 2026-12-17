@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct BenchmarkSection: View {
-    @Environment(AppModel.self) private var model
+    @Environment(NodeModel.self) private var model
 
     var body: some View {
         Section {
@@ -9,9 +9,6 @@ struct BenchmarkSection: View {
                 Task { await model.runBenchmark() }
             }
             .disabled(model.isWorking)
-            Button("benchmark.schedule") {
-                model.scheduleBackgroundRun()
-            }
         } header: {
             Text("benchmark.header")
         } footer: {

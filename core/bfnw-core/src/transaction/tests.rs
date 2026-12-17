@@ -1,5 +1,5 @@
 use crate::test_support::TestSigner;
-use crate::{AccountId, Amount, Transaction};
+use crate::{AccountId, Amount, DecodeError, SignedTransaction, Transaction};
 
 fn transfer(nonce: u64, units: u64) -> Transaction {
     Transaction {
@@ -38,4 +38,37 @@ fn rejects_a_transaction_signed_by_someone_else() {
     let transaction = transfer(0, 10);
     let signature = TestSigner::from_seed(2).sign(&transaction.signing_bytes());
     assert!(transaction.into_signed(signature).verify().is_err());
+}
+
+#[test]
+fn reads_back_a_signed_transaction_from_its_bytes() {
+    let transaction = transfer(4, 25);
+    let signed = transaction
+        .clone()
+        .into_signed(TestSigner::from_seed(1).sign(&transaction.signing_bytes()));
+    assert_eq!(
+        SignedTransaction::from_bytes(&signed.to_bytes()),
+        Ok(signed)
+    );
+}
+
+#[test]
+fn refuses_truncated_bytes() {
+    let transaction = transfer(4, 25);
+    let signed = transaction
+        .clone()
+        .into_signed(TestSigner::from_seed(1).sign(&transaction.signing_bytes()));
+    let bytes = signed.to_bytes();
+    assert_eq!(
+        SignedTransaction::from_bytes(&bytes[..bytes.len() - 1]),
+        Err(DecodeError::Truncated)
+    );
+}
+
+#[test]
+fn refuses_bytes_from_another_protocol() {
+    assert_eq!(
+        SignedTransaction::from_bytes(&[0; 6000]),
+        Err(DecodeError::WrongDomain)
+    );
 }

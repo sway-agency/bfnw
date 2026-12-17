@@ -38,5 +38,7 @@ targets:
     info:
       path: Bfnw/Info.plist
       properties:
-        UIBackgroundModes: [processing]
-        BGTaskSchedulerPermittedIdentifiers: [app.bfnw.verify]
+        UIBackgroundModes: [fetch, processing]
+        BGTaskSchedulerPermittedIdentifiers: [app.bfnw.refresh, app.bfnw.verify]
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
