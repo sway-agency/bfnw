@@ -1,12 +1,10 @@
-# Réseau de confiance
+# Sway Blockchain
 
 > Nom provisoire, le nom définitif reste à trouver.
 
-Une blockchain qui tourne sur les téléphones, les ordinateurs et les serveurs de ses utilisateurs,
-pour certifier l'information, échanger de la valeur et voter, avec des preuves que l'IA ne peut pas
-imiter.
+Une blockchain qui tourne sur les téléphones, les ordinateurs et les serveurs de ses utilisateurs, pour certifier l'information, échanger de la valeur et voter, avec des preuves que l'IA ne peut pas imiter.
 
-**Statut :** conception. Aucun code fonctionnel pour l'instant.
+**Statut :** v0-alpha. Un cœur Rust et une app iOS pour tester la signature post-quantique et la tâche de fond sur un vrai iPhone.
 
 ## Les documents
 

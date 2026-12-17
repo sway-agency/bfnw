@@ -1,0 +1,370 @@
+{
+  "sourceLanguage" : "fr",
+  "strings" : {
+    "app.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bfnw"
+          }
+        }
+      }
+    },
+    "benchmark.footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laissez l'iPhone en charge pendant la nuit, puis revenez lire le journal."
+          }
+        }
+      }
+    },
+    "benchmark.header" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mesure"
+          }
+        }
+      }
+    },
+    "benchmark.run %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier %lld signatures"
+          }
+        }
+      }
+    },
+    "benchmark.schedule" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programmer la tâche de fond"
+          }
+        }
+      }
+    },
+    "benchmark.scheduled" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tâche programmée. iOS la lancera quand l'iPhone sera en charge."
+          }
+        }
+      }
+    },
+    "device.account" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compte"
+          }
+        }
+      }
+    },
+    "device.chip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clé de signature"
+          }
+        }
+      }
+    },
+    "device.chip.no" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logicielle (simulateur)"
+          }
+        }
+      }
+    },
+    "device.chip.yes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans la puce de sécurité"
+          }
+        }
+      }
+    },
+    "device.footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clé post-quantique (ML-DSA-65) est créée par l'iPhone et ne le quitte jamais."
+          }
+        }
+      }
+    },
+    "device.header" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil"
+          }
+        }
+      }
+    },
+    "error.benchmark" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mesure a échoué."
+          }
+        }
+      }
+    },
+    "error.key" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de créer la clé de cet appareil."
+          }
+        }
+      }
+    },
+    "error.schedule" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de programmer la tâche de fond."
+          }
+        }
+      }
+    },
+    "error.transfer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le cœur a refusé le transfert."
+          }
+        }
+      }
+    },
+    "journal.battery %@ %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "journal.battery %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "journal.battery %lld %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batterie : %1$lld %% puis %2$lld %%"
+          }
+        }
+      }
+    },
+    "journal.battery.unknown" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batterie inconnue"
+          }
+        }
+      }
+    },
+    "journal.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune mesure pour l'instant."
+          }
+        }
+      }
+    },
+    "journal.header" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Journal"
+          }
+        }
+      }
+    },
+    "journal.row %@ %@ %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "journal.row %1$@ %2$@ %3$@"
+          }
+        }
+      }
+    },
+    "journal.row %lld %lld %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld signatures valides sur %2$lld, en %3$lld ms"
+          }
+        }
+      }
+    },
+    "journal.trigger.background" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tâche de fond"
+          }
+        }
+      }
+    },
+    "journal.trigger.foreground" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au premier plan"
+          }
+        }
+      }
+    },
+    "transfer.balance" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mon solde"
+          }
+        }
+      }
+    },
+    "transfer.cancelled" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfert annulé."
+          }
+        }
+      }
+    },
+    "transfer.done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfert signé par la puce et validé par le cœur."
+          }
+        }
+      }
+    },
+    "transfer.footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La puce signe le transfert après Face ID. Le cœur Rust vérifie ensuite la signature et met à jour le registre."
+          }
+        }
+      }
+    },
+    "transfer.header" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfert de démonstration"
+          }
+        }
+      }
+    },
+    "transfer.recipient" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Destinataire de démo"
+          }
+        }
+      }
+    },
+    "transfer.send %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer %lld unités"
+          }
+        }
+      }
+    },
+    "units %@" : {
+
+    },
+    "units %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld unités"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

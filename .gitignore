@@ -20,3 +20,7 @@ DerivedData/
 local.properties
 *.keystore
 *.jks
+
+/apps/ios/Generated/
+/apps/ios/Bfnw.xcodeproj/
+/apps/ios/Bfnw/Info.plist
