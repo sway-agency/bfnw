@@ -42,7 +42,7 @@ dégradés sur des boutons, des chiffres qui clignotent, un écran plein à ras 
 
 ## 1. Couleurs
 
-- **[À trancher]** Le projet n'a pas encore d'identité. En attendant, on part de la palette de Sway.
+- **[Décidé]** Les applications portent la marque Sway et sa palette.
 
 | Rôle | Nom | Valeur claire |
 |---|---|---|
@@ -66,7 +66,7 @@ dégradés sur des boutons, des chiffres qui clignotent, un écran plein à ras 
 
 ## 2. Typographie
 
-- **[À trancher]** Police système (SF Pro, Roboto) ou police de marque (Satoshi). Voir la question 2.
+- **[Décidé]** Satoshi, la police de Sway, en version variable : un seul fichier pour toutes les graisses.
 - **[Proposé]** Le texte suit la taille choisie par l'utilisateur dans ses réglages (Dynamic Type,
   échelle de police Android). Aucun écran ne casse en très grande taille.
 - **[Proposé]** Un montant s'affiche en chiffres à chasse fixe, toujours avec son unité, jamais
@@ -144,12 +144,11 @@ composants portent le même nom sur les deux plateformes.
 
 ## Questions ouvertes
 
-1. **Identité** : nom, couleur d'accent et logo du projet.
-2. **Police** : police système, plus accessible et plus légère, ou police de marque ?
-3. **Mode sombre** : dès la première version, ou plus tard ?
+1. **Mode sombre** : les couleurs ont déjà leur variante sombre ; faut-il le soigner dès la démo ?
 
 ## Décisions prises
 
 | Date | Décision |
 |---|---|
 | 17/12/2026 | Interface native : SwiftUI sur iOS, Kotlin sur Android, cœur Rust partagé |
+| 21/12/2026 | Marque Sway, palette Sway, police Satoshi |

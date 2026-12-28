@@ -1,8 +1,8 @@
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use bfnw_core::{AccountId, Block, ChainState};
+use bfnw_core::{AccountId, Block, ChainState, Mint, SignedTransaction, security_rewards};
 
-use crate::CoreError;
+use crate::{ChainPost, CoreError};
 
 #[derive(Debug, uniffi::Record)]
 pub struct AppliedBlock {
@@ -13,6 +13,48 @@ pub struct AppliedBlock {
     pub mints: u32,
     pub size_bytes: u32,
     pub state_root: Vec<u8>,
+    pub credits: Vec<Credit>,
+    pub rewards: Vec<Credit>,
+    pub attestations: u32,
+    pub transfers: Vec<Transfer>,
+    pub posts: Vec<ChainPost>,
+}
+
+#[derive(Debug, uniffi::Record)]
+pub struct Credit {
+    pub account: Vec<u8>,
+    pub units: u64,
+}
+
+#[derive(Debug, uniffi::Record)]
+pub struct Transfer {
+    pub hash: Vec<u8>,
+    pub sender: Vec<u8>,
+    pub recipient: Vec<u8>,
+    pub units: u64,
+    pub nonce: u64,
+}
+
+impl From<&Mint> for Credit {
+    fn from(mint: &Mint) -> Self {
+        Self {
+            account: mint.account.as_bytes().to_vec(),
+            units: mint.amount.units(),
+        }
+    }
+}
+
+impl From<&SignedTransaction> for Transfer {
+    fn from(signed: &SignedTransaction) -> Self {
+        let transaction = signed.transaction();
+        Self {
+            hash: signed.hash().to_vec(),
+            sender: AccountId::from_key(&transaction.sender).as_bytes().to_vec(),
+            recipient: transaction.recipient.as_bytes().to_vec(),
+            units: transaction.amount.units(),
+            nonce: transaction.nonce,
+        }
+    }
 }
 
 #[derive(Debug, Default, uniffi::Object)]
@@ -40,6 +82,14 @@ impl Replica {
             mints: count(block.mints.len()),
             size_bytes: count(bytes.len()),
             state_root: chain.state_root().to_vec(),
+            credits: block.mints.iter().map(Credit::from).collect(),
+            rewards: security_rewards(&block.attestations)
+                .iter()
+                .map(Credit::from)
+                .collect(),
+            attestations: count(block.attestations.len()),
+            transfers: block.transactions.iter().map(Transfer::from).collect(),
+            posts: block.posts.iter().map(ChainPost::from).collect(),
         })
     }
 

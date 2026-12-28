@@ -29,6 +29,8 @@ Ces règles sont la raison d'être du réseau. Aucune mise à jour ne pourra les
 | Vérification des grosses conversions | 72 heures | [À l'étude] |
 | Enveloppe annuelle de création | | [À trancher] |
 | Part de la sécurité dans l'enveloppe | 60 % | [Proposé] |
+| Récompense de sécurité par bloc, réseau de test | 60 unités | [Proposé] |
+| Bloc sans contenu (ni transaction, ni post, ni création) | au plus un toutes les 8 minutes | [Décidé] |
 | Part de la valeur créée | 25 % | [Proposé] |
 | Part de la vérification de l'information | 15 % | [Proposé] |
 | Part des créateurs et des investisseurs | plafonnée et publique | [Décidé], montant [À trancher] |

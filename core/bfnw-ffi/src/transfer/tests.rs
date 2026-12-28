@@ -1,6 +1,6 @@
 use libcrux_ml_dsa::ml_dsa_65;
 
-use crate::{CoreError, account_id, signed_transfer, transfer_signing_bytes, vote_bytes};
+use crate::{CoreError, account_id, attestation_bytes, signed_transfer, transfer_signing_bytes};
 
 fn wallet() -> ml_dsa_65::MLDSA65KeyPair {
     ml_dsa_65::generate_key_pair([3; 32])
@@ -41,6 +41,17 @@ fn derives_a_32_byte_account_from_a_wallet_key() {
 }
 
 #[test]
-fn refuses_to_vote_for_a_malformed_block_hash() {
-    assert_eq!(vote_bytes(1, vec![0; 3]), Err(CoreError::InvalidBlock));
+fn refuses_to_attest_a_malformed_block_hash() {
+    assert_eq!(
+        attestation_bytes(1, vec![0; 3], vec![0; 32]),
+        Err(CoreError::InvalidBlock)
+    );
+}
+
+#[test]
+fn refuses_to_attest_for_a_malformed_reward_account() {
+    assert_eq!(
+        attestation_bytes(1, vec![0; 32], vec![0; 3]),
+        Err(CoreError::InvalidAccount)
+    );
 }

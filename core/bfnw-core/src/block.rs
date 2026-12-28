@@ -1,8 +1,7 @@
 use crate::codec::{DecodeError, Reader, count_bytes, sha3};
-use crate::{AccountId, Amount, SignedTransaction};
+use crate::{AccountId, Amount, SignedAttestation, SignedPost, SignedTransaction};
 
-const BLOCK_DOMAIN: &[u8] = b"bfnw/block/v0";
-const VOTE_DOMAIN: &[u8] = b"bfnw/vote/v0";
+const BLOCK_DOMAIN: &[u8] = b"bfnw/block/v2";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
 pub struct BlockHash([u8; 32]);
@@ -20,6 +19,8 @@ pub struct Block {
     pub timestamp_ms: u64,
     pub mints: Vec<Mint>,
     pub transactions: Vec<SignedTransaction>,
+    pub posts: Vec<SignedPost>,
+    pub attestations: Vec<SignedAttestation>,
 }
 
 impl BlockHash {
@@ -42,6 +43,11 @@ impl BlockHash {
 }
 
 impl Block {
+    #[must_use]
+    pub fn has_content(&self) -> bool {
+        !(self.mints.is_empty() && self.transactions.is_empty() && self.posts.is_empty())
+    }
+
     pub fn to_bytes(&self) -> Result<Vec<u8>, DecodeError> {
         let mut bytes = Vec::new();
         bytes.extend_from_slice(BLOCK_DOMAIN);
@@ -56,6 +62,14 @@ impl Block {
         bytes.extend_from_slice(&count_bytes(self.transactions.len())?);
         for transaction in &self.transactions {
             bytes.extend_from_slice(&transaction.to_bytes());
+        }
+        bytes.extend_from_slice(&count_bytes(self.posts.len())?);
+        for post in &self.posts {
+            bytes.extend_from_slice(&post.to_bytes());
+        }
+        bytes.extend_from_slice(&count_bytes(self.attestations.len())?);
+        for attestation in &self.attestations {
+            bytes.extend_from_slice(&attestation.to_bytes());
         }
         Ok(bytes)
     }
@@ -76,6 +90,12 @@ impl Block {
         let transactions = (0..reader.u32()?)
             .map(|_| SignedTransaction::decode(&mut reader))
             .collect::<Result<_, _>>()?;
+        let posts = (0..reader.u32()?)
+            .map(|_| SignedPost::decode(&mut reader))
+            .collect::<Result<_, _>>()?;
+        let attestations = (0..reader.u32()?)
+            .map(|_| SignedAttestation::decode(&mut reader))
+            .collect::<Result<_, _>>()?;
         reader.finish()?;
         Ok(Self {
             height,
@@ -83,17 +103,10 @@ impl Block {
             timestamp_ms,
             mints,
             transactions,
+            posts,
+            attestations,
         })
     }
-}
-
-#[must_use]
-pub fn vote_message(height: u64, hash: &BlockHash) -> Vec<u8> {
-    let mut bytes = Vec::new();
-    bytes.extend_from_slice(VOTE_DOMAIN);
-    bytes.extend_from_slice(&height.to_be_bytes());
-    bytes.extend_from_slice(hash.as_bytes());
-    bytes
 }
 
 fn decode_mint(reader: &mut Reader<'_>) -> Result<Mint, DecodeError> {

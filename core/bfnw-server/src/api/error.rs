@@ -19,6 +19,25 @@ impl ApiError {
         }
     }
 
+    pub fn status(status: StatusCode, message: &str) -> Self {
+        Self {
+            status,
+            message: message.to_owned(),
+        }
+    }
+
+    pub fn not_found(what: &str) -> Self {
+        Self {
+            status: StatusCode::NOT_FOUND,
+            message: format!("{what} not found"),
+        }
+    }
+
+    #[cfg(test)]
+    pub const fn code(&self) -> StatusCode {
+        self.status
+    }
+
     pub fn invalid(error: &impl std::fmt::Display) -> Self {
         Self::bad_request(error.to_string())
     }

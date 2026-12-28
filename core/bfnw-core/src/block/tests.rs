@@ -1,5 +1,5 @@
 use crate::test_support::TestSigner;
-use crate::{AccountId, Amount, Block, BlockHash, DecodeError, Mint, Transaction, vote_message};
+use crate::{AccountId, Amount, Block, BlockHash, DecodeError, Mint, Transaction};
 
 fn block_with_transfer(units: u64) -> Block {
     let signer = TestSigner::from_seed(1);
@@ -19,6 +19,8 @@ fn block_with_transfer(units: u64) -> Block {
             amount: Amount::new(5),
         }],
         transactions: vec![transaction.into_signed(signature)],
+        posts: vec![],
+        attestations: vec![],
     }
 }
 
@@ -45,7 +47,21 @@ fn refuses_bytes_with_extra_data() {
 }
 
 #[test]
-fn signs_a_different_vote_for_each_height() {
-    let hash = BlockHash::from_bytes([4; 32]);
-    assert_ne!(vote_message(1, &hash), vote_message(2, &hash));
+fn reads_back_a_block_that_carries_a_post() {
+    let signer = TestSigner::from_seed(2);
+    let post = crate::Post {
+        author: signer.verifying_key(),
+        body: crate::PostBody::Photo {
+            photo: crate::content_hash(b"photo"),
+            caption: "At the beach".to_owned(),
+        },
+        origin: crate::PostOrigin::Imported,
+        parent: None,
+        created_ms: 9,
+    };
+    let signature = signer.sign(&post.signing_bytes());
+    let mut block = block_with_transfer(10);
+    block.posts = vec![post.into_signed(signature)];
+    let bytes = block.to_bytes().unwrap_or_default();
+    assert_eq!(Block::from_bytes(&bytes), Ok(block));
 }

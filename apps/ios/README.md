@@ -54,8 +54,8 @@ rustup target add aarch64-apple-ios aarch64-apple-ios-sim
 Puis, dans Xcode :
 
 1. Brancher l'iPhone et le choisir comme destination.
-2. Cible **Bfnw**, onglet **Signing & Capabilities** : choisir son équipe. Si l'identifiant
-   `app.bfnw.alpha` est refusé, le changer dans `project.yml`, puis relancer `./setup.sh`.
+2. Cibles **Social** et **Wallet**, onglet **Signing & Capabilities** : choisir son équipe. Si le
+   préfixe `app.sway` est refusé, le changer dans `project.yml`, puis relancer `./setup.sh`.
 3. Lancer avec ⌘R. Au premier lancement, autoriser le développeur sur l'iPhone :
    **Réglages, Général, VPN et gestion de l'appareil**.
 4. Dans **Réseau de test**, saisir l'adresse du serveur, la clé du réseau et un nom, puis
@@ -73,11 +73,11 @@ Puis, dans Xcode :
 
 | Dossier | Rôle |
 |---|---|
-| `Bfnw/Node` | Copie de la chaîne, votes, transferts, tâches de fond |
-| `Bfnw/Network` | Client HTTP et formats de l'API |
-| `Bfnw/Telemetry` | Contexte de l'appareil, journal local, envoi des mesures |
-| `Bfnw/Model` | Clés, trousseau, mesure des signatures |
-| `Bfnw/Views` | Écrans |
+| `Shared/Node` | Copie de la chaîne, votes, transferts, tâches de fond |
+| `Shared/Network` | Client HTTP et formats de l'API |
+| `Shared/Telemetry` | Contexte de l'appareil, journal local, envoi des mesures |
+| `Shared/Model` | Clés, trousseau, mesure des signatures |
+| `Social/Screens`, `Wallet/Screens` | Écrans |
 | `project.yml`, `build-core.sh`, `setup.sh` | Projet, compilation du cœur, mise en route |
 
-`Generated/`, `Bfnw.xcodeproj` et `Info.plist` sont générés : ne pas les modifier à la main.
+`Generated/`, `Sway.xcodeproj` et `Info.plist` sont générés : ne pas les modifier à la main.

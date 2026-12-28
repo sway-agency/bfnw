@@ -15,8 +15,16 @@ pub async fn authorize(State(state): State<AppState>, request: Request, next: Ne
         .headers()
         .get(KEY_HEADER)
         .and_then(|value| value.to_str().ok());
-    if request.uri().path() == "/health" || provided == Some(expected.as_str()) {
+    if is_public(request.uri().path()) || provided == Some(expected.as_str()) {
         return next.run(request).await;
     }
     StatusCode::UNAUTHORIZED.into_response()
+}
+
+fn is_public(path: &str) -> bool {
+    path == "/health"
+        || path == "/verify"
+        || path.starts_with("/verify/")
+        || path.starts_with("/media/")
+        || path.starts_with("/p/")
 }

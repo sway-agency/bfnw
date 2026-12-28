@@ -1,5 +1,5 @@
 [workspace]
-members = ["bfnw-core", "bfnw-ffi", "bfnw-server"]
+members = ["bfnw-core", "bfnw-ffi", "bfnw-server", "bfnw-seed"]
 resolver = "3"
 
 [workspace.package]

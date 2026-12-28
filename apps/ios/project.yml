@@ -1,23 +1,27 @@
-name: Bfnw
+name: Sway
 options:
-  bundleIdPrefix: app.bfnw
+  bundleIdPrefix: app.sway
   deploymentTarget:
     iOS: "26.0"
   developmentLanguage: fr
+configFiles:
+  Debug: Config/Local.xcconfig
+  Release: Config/Local.xcconfig
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "0.0.1"
+    MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
-    DEVELOPMENT_TEAM: ""
     ENABLE_USER_SCRIPT_SANDBOXING: NO
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
-targets:
-  Bfnw:
+    CODE_SIGN_STYLE: Automatic
+targetTemplates:
+  SwayApp:
     type: application
     platform: iOS
     sources:
-      - Bfnw
+      - ${target_name}
+      - Shared
       - path: Generated/swift
         group: Generated
     dependencies:
@@ -29,16 +33,44 @@ targets:
         basedOnDependencyAnalysis: false
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.bfnw.alpha
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Bfnw
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
-        INFOPLIST_KEY_NSFaceIDUsageDescription: "Face ID confirme chaque transfert signé par la puce de sécurité."
-    info:
-      path: Bfnw/Info.plist
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Sway rejoint les autres nœuds du réseau sur ton réseau local."
+    entitlements:
+      path: ${target_name}/${target_name}.entitlements
       properties:
+        keychain-access-groups: [$(AppIdentifierPrefix)$(SWAY_BUNDLE_PREFIX).shared]
+    info:
+      path: ${target_name}/Info.plist
+      properties:
+        SwayKeychainGroup: $(AppIdentifierPrefix)$(SWAY_BUNDLE_PREFIX).shared
+        SwayAttestsByDefault: true
+        UIAppFonts: [Satoshi.ttf]
         UIBackgroundModes: [fetch, processing]
         BGTaskSchedulerPermittedIdentifiers: [app.bfnw.refresh, app.bfnw.verify]
-        NSAppTransportSecurity:
-          NSAllowsArbitraryLoads: true
+        SwayNetworkScheme: $(SWAY_NETWORK_SCHEME)
+        SwayNetworkHost: $(SWAY_NETWORK_HOST)
+        SwayNetworkKey: $(SWAY_NETWORK_KEY)
+        SwayServerPin: $(SWAY_SERVER_PIN)
+targets:
+  Wallet:
+    templates: [SwayApp]
+    settings:
+      base:
+        PRODUCT_NAME: SwayWallet
+        PRODUCT_BUNDLE_IDENTIFIER: $(SWAY_BUNDLE_PREFIX).wallet
+        INFOPLIST_KEY_CFBundleDisplayName: Sway Wallet
+        INFOPLIST_KEY_NSFaceIDUsageDescription: "Face ID confirme chaque virement signé par la puce de ton téléphone."
+        INFOPLIST_KEY_NSCameraUsageDescription: "L'appareil photo lit le QR code de la personne que vous payez."
+  Social:
+    templates: [SwayApp]
+    settings:
+      base:
+        PRODUCT_NAME: Sway
+        PRODUCT_BUNDLE_IDENTIFIER: $(SWAY_BUNDLE_PREFIX).social
+        INFOPLIST_KEY_CFBundleDisplayName: Sway
+        INFOPLIST_KEY_NSFaceIDUsageDescription: "Face ID confirme chaque publication signée par la puce de ton téléphone."
+        INFOPLIST_KEY_NSCameraUsageDescription: "L'appareil photo prend des photos certifiées au moment de la prise de vue."
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "Tu choisis les photos à publier, signées par ton compte."

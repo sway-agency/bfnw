@@ -3,14 +3,15 @@ use std::mem::take;
 use std::time::Instant;
 
 use bfnw_core::{
-    AccountId, Amount, Block, BlockHash, ChainState, Ledger, LedgerError, Mint, Signature,
-    SignedTransaction, VerifyingKey, vote_message,
+    AccountId, Amount, Attestation, Block, BlockHash, ChainState, Ledger, LedgerError, Mint,
+    PostId, Signature, SignatureError, SignedAttestation, SignedPost, SignedTransaction,
+    VerifyingKey,
 };
 
 use crate::clock::micros_since;
 use crate::committee;
 use crate::error::ServerError;
-use crate::round::{Round, VoteOutcome, VoteStatus, record_vote};
+use crate::round::{Round, record_attestation};
 use crate::server_key::ServerSigner;
 
 pub const SERVER_ID: &str = "server";
@@ -28,13 +29,22 @@ pub struct Produced {
     pub finalized: bool,
 }
 
+#[derive(Debug, Clone)]
+pub struct Validator {
+    pub key: VerifyingKey,
+    pub account: AccountId,
+}
+
 #[derive(Debug)]
 pub struct Chain {
     state: ChainState,
     pending: Ledger,
     mempool: Vec<SignedTransaction>,
+    posts: Vec<SignedPost>,
+    pending_posts: BTreeSet<PostId>,
     mints: Vec<Mint>,
-    validators: BTreeMap<String, VerifyingKey>,
+    validators: BTreeMap<String, Validator>,
+    attestations: Vec<SignedAttestation>,
     rounds: BTreeMap<u64, Round>,
     signer: ServerSigner,
 }
@@ -45,8 +55,11 @@ impl Chain {
             pending: state.ledger().clone(),
             state,
             mempool: Vec::new(),
+            posts: Vec::new(),
+            pending_posts: BTreeSet::new(),
             mints: Vec::new(),
             validators: BTreeMap::new(),
+            attestations: Vec::new(),
             rounds: BTreeMap::new(),
             signer,
         }
@@ -64,6 +77,19 @@ impl Chain {
         self.mempool.len()
     }
 
+    pub fn post_pool_len(&self) -> usize {
+        self.posts.len()
+    }
+
+    pub fn publish(&mut self, post: SignedPost) -> Result<bool, SignatureError> {
+        post.verify()?;
+        if !self.pending_posts.insert(post.id()) {
+            return Ok(false);
+        }
+        self.posts.push(post);
+        Ok(true)
+    }
+
     pub fn validator_count(&self) -> usize {
         self.validators.len()
     }
@@ -75,8 +101,14 @@ impl Chain {
             .count()
     }
 
-    pub fn add_validator(&mut self, id: String, key: VerifyingKey) -> bool {
-        self.validators.insert(id, key).is_none()
+    pub fn add_validator(&mut self, id: String, validator: Validator) -> bool {
+        self.validators.insert(id, validator).is_none()
+    }
+
+    pub fn block_due(&self, now_ms: u64) -> bool {
+        let has_content =
+            !(self.mints.is_empty() && self.mempool.is_empty() && self.posts.is_empty());
+        self.state.block_due(has_content, now_ms)
     }
 
     pub fn queue_mint(&mut self, account: AccountId, amount: Amount) {
@@ -96,7 +128,10 @@ impl Chain {
             timestamp_ms: now_ms,
             mints: take(&mut self.mints),
             transactions: take(&mut self.mempool),
+            posts: take(&mut self.posts),
+            attestations: take(&mut self.attestations),
         };
+        self.pending_posts.clear();
         let applied = self.state.apply(&block);
         self.pending = self.state.ledger().clone();
         let hash = applied?;
@@ -105,18 +140,19 @@ impl Chain {
         let committee = committee::sample(candidates, size)?;
         let quorum = committee::quorum(committee.len());
         let start = Instant::now();
-        self.signer.sign(&vote_message(block.height, &hash))?;
+        let server_attestation = self.server_attestation(block.height, hash)?;
         let server_sign_us = micros_since(start);
         let mut round = Round {
             hash,
             committee: committee.clone(),
             quorum,
-            votes: BTreeSet::new(),
+            attesters: BTreeSet::new(),
             proposed_at_ms: now_ms,
             finalized_at_ms: None,
         };
         if committee.iter().any(|member| member == SERVER_ID) {
-            record_vote(&mut round, SERVER_ID, now_ms);
+            record_attestation(&mut round, SERVER_ID, now_ms);
+            self.attestations.push(server_attestation);
         }
         let finalized = round.finalized_at_ms.is_some();
         self.rounds.insert(block.height, round);
@@ -133,40 +169,22 @@ impl Chain {
         })
     }
 
-    pub fn vote(
-        &mut self,
+    fn server_attestation(
+        &self,
         height: u64,
-        validator: &str,
-        signature: &Signature,
-        now_ms: u64,
-    ) -> VoteOutcome {
-        let Some(round) = self.rounds.get_mut(&height) else {
-            return VoteOutcome::rejected("unknown_round");
+        block: BlockHash,
+    ) -> Result<SignedAttestation, ServerError> {
+        let validator =
+            VerifyingKey::ml_dsa_65(self.signer.public_key()).map_err(|_| ServerError::Signing)?;
+        let attestation = Attestation {
+            reward_to: AccountId::from_key(&validator),
+            validator,
+            height,
+            block,
         };
-        let Some(key) = self.validators.get(validator) else {
-            return VoteOutcome::rejected("unknown_validator");
-        };
-        let status = if key
-            .verify(&vote_message(height, &round.hash), signature)
-            .is_err()
-        {
-            VoteStatus::Rejected("invalid_signature")
-        } else if !round.committee.iter().any(|member| member == validator) {
-            VoteStatus::Rejected("not_in_committee")
-        } else if round.votes.contains(validator) {
-            VoteStatus::Rejected("duplicate")
-        } else {
-            let was_final = round.finalized_at_ms.is_some();
-            record_vote(round, validator, now_ms);
-            VoteStatus::Counted {
-                finalized_now: !was_final && round.finalized_at_ms.is_some(),
-            }
-        };
-        VoteOutcome {
-            status,
-            block_finalized: round.finalized_at_ms.is_some(),
-            latency_ms: Some(now_ms.saturating_sub(round.proposed_at_ms)),
-        }
+        let signature = self.signer.sign(&attestation.signing_bytes())?;
+        let signature = Signature::ml_dsa_65(&signature).map_err(|_| ServerError::Signing)?;
+        Ok(attestation.into_signed(signature))
     }
 
     fn prune(&mut self, height: u64) {
@@ -174,6 +192,8 @@ impl Chain {
         self.rounds = self.rounds.split_off(&oldest);
     }
 }
+
+mod attest;
 
 #[cfg(test)]
 mod tests;

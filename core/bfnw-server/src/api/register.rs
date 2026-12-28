@@ -1,17 +1,17 @@
 use axum::Json;
 use axum::extract::State;
+use bfnw_core::{AccountId, Amount, VerifyingKey};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use bfnw_core::{AccountId, Amount, VerifyingKey};
 
 use crate::api::bytes::{decode, encode, hex};
 use crate::api::error::ApiError;
+use crate::chain::Validator;
 use crate::clock::now_ms;
 use crate::state::AppState;
 
 #[derive(Debug, Deserialize)]
 pub struct RegisterRequest {
-    name: String,
     wallet_key: String,
     validator_key: String,
     model: Option<String>,
@@ -43,7 +43,13 @@ pub async fn handle(
     let faucet = state.config.faucet_units;
     let (new_device, server_key) = {
         let mut chain = state.chain()?;
-        let new_device = chain.add_validator(device_id.clone(), validator_key);
+        let new_device = chain.add_validator(
+            device_id.clone(),
+            Validator {
+                key: validator_key,
+                account,
+            },
+        );
         if new_device {
             chain.queue_mint(account, Amount::new(faucet));
         }
@@ -59,7 +65,7 @@ pub async fn handle(
                 os_version = ?6, app_version = ?7, last_seen_ms = ?8, metadata = ?9",
             rusqlite::params![
                 device_id,
-                request.name,
+                Option::<String>::None,
                 wallet_key.as_bytes(),
                 validator_bytes,
                 request.model,

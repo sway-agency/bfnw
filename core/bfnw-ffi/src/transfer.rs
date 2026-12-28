@@ -1,5 +1,5 @@
 use bfnw_core::{
-    AccountId, Amount, BlockHash, Signature, Transaction, VerifyingKey, vote_message,
+    AccountId, Amount, BlockHash, Signature, Transaction, VerifyingKey, attestation_message,
 };
 
 use crate::CoreError;
@@ -35,9 +35,14 @@ pub fn signed_transfer(
 }
 
 #[uniffi::export]
-pub fn vote_bytes(height: u64, block_hash: Vec<u8>) -> Result<Vec<u8>, CoreError> {
+pub fn attestation_bytes(
+    height: u64,
+    block_hash: Vec<u8>,
+    reward_to: Vec<u8>,
+) -> Result<Vec<u8>, CoreError> {
     let hash = BlockHash::from_slice(&block_hash).ok_or(CoreError::InvalidBlock)?;
-    Ok(vote_message(height, &hash))
+    let account = AccountId::from_slice(&reward_to).ok_or(CoreError::InvalidAccount)?;
+    Ok(attestation_message(height, &hash, &account))
 }
 
 fn transfer(

@@ -4,6 +4,7 @@ use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 
 use crate::api::error::ApiError;
+use crate::api::media::unhex;
 
 pub fn decode(field: &str, value: &str) -> Result<Vec<u8>, ApiError> {
     STANDARD
@@ -20,4 +21,11 @@ pub fn hex(bytes: &[u8]) -> String {
         let _ = write!(text, "{byte:02x}");
         text
     })
+}
+
+pub fn hash32(field: &str, text: &str) -> Result<[u8; 32], ApiError> {
+    unhex(text)?
+        .as_slice()
+        .try_into()
+        .map_err(|_| ApiError::bad_request(format!("{field} is a 32 byte hash")))
 }

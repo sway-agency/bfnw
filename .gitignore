@@ -22,5 +22,11 @@ local.properties
 *.jks
 
 /apps/ios/Generated/
-/apps/ios/Bfnw.xcodeproj/
-/apps/ios/Bfnw/Info.plist
+/apps/ios/Sway.xcodeproj/
+/apps/ios/Config/Local.xcconfig
+/apps/ios/Wallet/Info.plist
+/apps/ios/Social/Info.plist
+/apps/ios/Wallet/Wallet.entitlements
+/apps/ios/Social/Social.entitlements
+
+/whitepaper.md

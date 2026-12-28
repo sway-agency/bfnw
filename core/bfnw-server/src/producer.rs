@@ -9,6 +9,7 @@ use crate::clock::{micros_since, now_ms};
 use crate::db;
 use crate::error::ServerError;
 use crate::state::AppState;
+use crate::stories;
 
 pub async fn run(state: AppState) {
     let mut ticker = interval(Duration::from_millis(state.config.block_interval_ms));
@@ -28,23 +29,29 @@ pub async fn run(state: AppState) {
 
 fn produce_once(state: &AppState) -> Result<(), ServerError> {
     let start = Instant::now();
-    let produced = state
-        .chain()?
-        .produce(now_ms(), state.config.committee_size)?;
+    let now = now_ms();
+    let produced = {
+        let mut chain = state.chain()?;
+        if !chain.block_due(now) {
+            return Ok(());
+        }
+        chain.produce(now, state.config.committee_size)?
+    };
     let build_us = micros_since(start);
-    state
-        .db
-        .with(|connection| store(connection, &produced, build_us))
+    state.db.with(|connection| {
+        store(connection, &produced, build_us)?;
+        stories::purge_expired(connection, now_ms()).map(|_| ())
+    })
 }
 
 fn store(connection: &Connection, produced: &Produced, build_us: u64) -> rusqlite::Result<()> {
     let transaction = connection.unchecked_transaction()?;
     let block = &produced.block;
-    let has_server_vote = produced.committee.iter().any(|member| member == SERVER_ID);
+    let server_attested = produced.committee.iter().any(|member| member == SERVER_ID);
     let committee = serde_json::to_string(&produced.committee).unwrap_or_default();
     transaction.execute(
         "INSERT INTO blocks (height, hash, previous, bytes, size_bytes, tx_count, mint_count,
-            proposed_at_ms, build_us, state_root, committee, quorum, votes, finalized_at_ms)
+            proposed_at_ms, build_us, state_root, committee, quorum, attestations, finalized_at_ms)
          VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
         rusqlite::params![
             block.height,
@@ -59,7 +66,7 @@ fn store(connection: &Connection, produced: &Produced, build_us: u64) -> rusqlit
             &produced.state_root[..],
             committee,
             produced.quorum,
-            usize::from(has_server_vote),
+            usize::from(server_attested),
             produced.finalized.then_some(block.timestamp_ms),
         ],
     )?;
@@ -70,9 +77,15 @@ fn store(connection: &Connection, produced: &Produced, build_us: u64) -> rusqlit
             (block.height, block.timestamp_ms, &signed.hash()[..]),
         )?;
     }
-    if has_server_vote {
+    for post in &block.posts {
         transaction.execute(
-            "INSERT INTO votes (height, validator, received_at_ms, latency_ms, outcome,
+            "UPDATE posts SET block_height = ?1, included_at_ms = ?2 WHERE id = ?3",
+            (block.height, block.timestamp_ms, &post.id().as_bytes()[..]),
+        )?;
+    }
+    if server_attested {
+        transaction.execute(
+            "INSERT INTO attestations (height, validator, received_at_ms, latency_ms, outcome,
                 verify_us, finalized_block)
              VALUES (?1, ?2, ?3, 0, 'counted', ?4, ?5)",
             (

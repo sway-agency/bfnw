@@ -20,12 +20,20 @@ pub enum CoreError {
     ZeroAmount,
     #[error("invalid block")]
     InvalidBlock,
+    #[error("the post is malformed")]
+    InvalidPost,
+    #[error("the profile is malformed")]
+    InvalidProfile,
     #[error("unexpected block height")]
     UnexpectedHeight,
     #[error("the block does not follow the local tip")]
     WrongPrevious,
     #[error("batch too large")]
     BatchTooLarge,
+    #[error("this content cannot be opened with this key")]
+    Unreadable,
+    #[error("this content is too large to seal")]
+    TooLarge,
     #[error("core unavailable")]
     Unavailable,
 }
@@ -82,6 +90,12 @@ impl From<ChainError> for CoreError {
             ChainError::WrongPrevious => Self::WrongPrevious,
             ChainError::Ledger(error) => error.into(),
             ChainError::Decode(error) => error.into(),
+            ChainError::Post(_) => Self::InvalidSignature,
+            ChainError::PostContent(_) => Self::InvalidPost,
+            ChainError::Attestation(_)
+            | ChainError::GenesisAttestation
+            | ChainError::EmptyTooSoon
+            | ChainError::TimeWentBack => Self::InvalidBlock,
         }
     }
 }

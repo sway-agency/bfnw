@@ -12,6 +12,10 @@ pub enum DecodeError {
     WrongDomain,
     #[error("unknown signature scheme {0}")]
     UnknownScheme(u8),
+    #[error("unknown tag {0}")]
+    UnknownTag(u8),
+    #[error("the text is not valid UTF-8")]
+    InvalidText,
     #[error("too many items to encode")]
     TooManyItems,
     #[error(transparent)]
@@ -57,6 +61,12 @@ impl<'a> Reader<'a> {
 
     pub(crate) fn u64(&mut self) -> Result<u64, DecodeError> {
         Ok(u64::from_be_bytes(self.array()?))
+    }
+
+    pub(crate) fn text(&mut self) -> Result<String, DecodeError> {
+        let length = usize::try_from(self.u64()?).map_err(|_| DecodeError::Truncated)?;
+        let bytes = self.take(length)?;
+        String::from_utf8(bytes.to_vec()).map_err(|_| DecodeError::InvalidText)
     }
 
     pub(crate) const fn finish(&self) -> Result<(), DecodeError> {

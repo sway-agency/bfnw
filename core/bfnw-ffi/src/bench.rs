@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use libcrux_ml_dsa::ml_dsa_65;
 use bfnw_core::{Signature, VerifyingKey};
+use libcrux_ml_dsa::ml_dsa_65;
 
 use crate::CoreError;
 

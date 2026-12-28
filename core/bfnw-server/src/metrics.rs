@@ -34,6 +34,7 @@ pub fn snapshot(state: &AppState) -> Result<Value, ServerError> {
     Ok(json!({
         "next_height": chain.state().next_height(),
         "mempool": chain.mempool_len(),
+        "post_pool": chain.post_pool_len(),
         "validators": chain.validator_count(),
         "unfinalized_rounds": chain.unfinalized_rounds(),
         "uptime_s": state.started_at.elapsed().as_secs(),
